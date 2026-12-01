@@ -35,7 +35,9 @@ async function mockOffice(page: Page, { legacy = false, delayed = false } = {}) 
     else if (url.pathname.endsWith('/ls')) body = { entries: [], tree: true, writable: true }
     await route.fulfill({ json: body })
   })
-  await page.route('**/test-collabora', route => route.fulfill({ contentType: 'text/html', body: '<p>Collabora test frame</p>' }))
+  // The editor waits for a same-origin Document Server's /healthcheck before mounting.
+  await page.route('**/healthcheck', route => route.fulfill({ contentType: 'text/plain', body: 'true' }))
+  await page.route('**/test-collabora',route => route.fulfill({ contentType: 'text/html', body: '<p>Collabora test frame</p>' }))
   await page.route('**/test-docs-api.js', async route => {
     if (delayed) await new Promise(resolve => setTimeout(resolve, 200))
     // Match the SDK's DOM ownership contract: replace the target on creation
